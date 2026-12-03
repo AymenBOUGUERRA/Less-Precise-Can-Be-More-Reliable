@@ -259,7 +259,8 @@
   .lead { font-size: 1.08rem; color: var(--ink-2); }
   .abstract p { color: var(--ink); text-align: left; }
 
-  .showcase { margin: 34px 0 6px; }
+  .showcase { width: min(calc(100vw - 48px), 1960px); margin: 34px 0 6px 50%; translate: -50% 0; }
+  .showcase .plate { padding: clamp(6px, 0.8vw, 12px); }
   .showcase figure { margin: 0; }
   .plate.deck { padding: 0; overflow: hidden; aspect-ratio: 16 / 9; background: #000; }
   .plate.deck iframe { display: block; width: 100%; height: 100%; border: 0; }
@@ -447,7 +448,7 @@
   <div class="showcase" id="poster">
     <figure>
       <a class="plate" href="assets/poster_icml2026.pdf" target="_blank" rel="noopener noreferrer">
-        <img src="assets/poster_icml2026.jpg" width="2400" height="1441" alt="ICML 2026 poster: Less Precise Can Be More Reliable: A Systematic Evaluation of Quantization's Impact on VLMs Beyond Accuracy">
+        <img src="assets/poster_icml2026.png" width="4800" height="2881" alt="ICML 2026 poster: Less Precise Can Be More Reliable: A Systematic Evaluation of Quantization's Impact on VLMs Beyond Accuracy">
       </a>
       <figcaption><b>ICML 2026 poster.</b> Click the poster to open the full-resolution PDF.</figcaption>
     </figure>

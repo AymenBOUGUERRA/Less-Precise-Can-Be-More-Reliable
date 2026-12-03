@@ -1,6 +1,6 @@
 # Less Precise Can Be More Reliable: A Systematic Evaluation of Quantization's Impact on VLMs Beyond Accuracy
 
-[![ICML 2026 poster](assets/poster_icml2026.jpg)](assets/poster_icml2026.pdf)
+[![ICML 2026 poster](assets/poster_icml2026.png)](assets/poster_icml2026.pdf)
 
 Project page for *Less Precise Can Be More Reliable: A Systematic Evaluation of Quantization's Impact on VLMs Beyond Accuracy* (ICML 2026).
 
