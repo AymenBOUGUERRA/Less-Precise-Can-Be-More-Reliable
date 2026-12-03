@@ -129,8 +129,8 @@
   em { font-style: italic; }
   strong { font-weight: 600; color: var(--ink); }
 
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-  .prose { max-width: 760px; margin-left: auto; margin-right: auto; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 0 24px; }
+  .prose { max-width: 920px; margin-left: auto; margin-right: auto; }
   @media (max-width: 640px) {
     body { font-size: 16px; }
     .wrap { padding: 0 16px; }
@@ -145,7 +145,7 @@
     border-bottom: 1px solid var(--line);
   }
   .topbar-inner {
-    max-width: 1120px; margin: 0 auto; padding: 0 24px;
+    max-width: 1440px; margin: 0 auto; padding: 0 24px;
     display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center;
     gap: 6px 10px; padding-block: 10px 6px;
   }
@@ -198,7 +198,7 @@
   .venue-full { margin: 8px 0 0; font-size: 0.86rem; font-style: italic; color: var(--ink-3); }
   h1 {
     font-size: clamp(1.9rem, 4vw, 2.75rem); line-height: 1.14; letter-spacing: -0.026em;
-    font-weight: 700; margin: 22px auto 22px; max-width: 1000px; text-wrap: balance;
+    font-weight: 700; margin: 22px auto 22px; max-width: 1200px; text-wrap: balance;
   }
   @media (max-width: 760px) { .br-wide { display: none; } }
   .authors {
@@ -269,13 +269,13 @@
     border-radius: var(--radius); padding: clamp(10px, 2vw, 22px); box-shadow: var(--shadow);
   }
   .plate img { display: block; width: 100%; height: auto; }
-  .fig-plot .plate { max-width: 960px; margin-left: auto; margin-right: auto; }
+  .fig-plot .plate { max-width: 1200px; margin-left: auto; margin-right: auto; }
   @media (max-width: 640px) {
     .fig-wide .plate { overflow-x: auto; overscroll-behavior-x: contain; }
     .fig-wide .plate img { min-width: 640px; }
     .fig-wide figcaption::before { content: "Swipe the figure sideways to see every panel."; display: block; font-size: 0.8rem; color: var(--ink-3); margin-bottom: 6px; }
   }
-  figcaption { max-width: 760px; margin: 14px auto 0; font-size: 0.92rem; color: var(--ink-2); line-height: 1.55; }
+  figcaption { max-width: 920px; margin: 14px auto 0; font-size: 0.92rem; color: var(--ink-2); line-height: 1.55; }
   figcaption b { color: var(--ink); font-weight: 600; }
 
   .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 26px; }
@@ -403,7 +403,14 @@
     <a class="brand" href="#top">Less Precise Can Be More Reliable: A Systematic Evaluation of Quantization's Impact on VLMs Beyond Accuracy</a>
     <nav class="nav" aria-label="Sections">
       <a href="#abstract">Abstract</a>
-      <a href="#findings">Findings</a>
+      <a href="#benchmark">Benchmark</a>
+      <a href="#accuracy">Accuracy</a>
+      <a href="#calibration">Calibration</a>
+      <a href="#ood">OOD</a>
+      <a href="#robustness">Robustness</a>
+      <a href="#spurious">Spurious</a>
+      <a href="#mechanism">Mechanism</a>
+      <a href="#deployment">Deployment</a>
       <a href="#citation">Citation</a>
     </nav>
     <a class="home-btn" href="https://aymenbouguerra.github.io/" title="Aymen Bouguerra: all projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Aymen Bouguerra</span></a>
@@ -446,14 +453,44 @@
     </figure>
   </div>
 
+  <!-- ===================== OVERVIEW ===================== -->
   <div class="overview-wide" id="overview">
-    <figure class="fig-wide">
+    <figure class="fig-wide" style="max-width: 900px; margin-left: auto; margin-right: auto;">
       <a class="plate" href="assets/teaser.jpg" target="_blank" rel="noopener noreferrer">
-        <img src="assets/teaser.jpg" width="975" height="615"
-             alt="Scatter of 20,160 W8A8 quantized evaluation runs: relative ECE change against relative accuracy change versus the FP32 baseline. 8.5% of runs improve both accuracy and calibration, 31.3% improve calibration at worse accuracy, 8.0% improve accuracy at worse calibration, 52.2% degrade both.">
+        <img src="assets/teaser.jpg" width="1372" height="856"
+             alt="Scatter of 6,720 W8A8 quantized evaluation runs: relative ECE change against relative accuracy change versus the FP32 baseline, on log scales. 7.8% of runs improve both accuracy and calibration, 31.0% improve calibration at worse accuracy, 6.3% improve accuracy at worse calibration, and 54.8% degrade both.">
       </a>
-      <figcaption><b>Quantization is not systematically destructive.</b> A sweep of 20,160 W8A8 quantized evaluation runs, each relative to its FP32 baseline (log scales). Nearly 40% of runs improve calibration (lower ECE), and 8.5% improve zero-shot accuracy and calibration at the same time.</figcaption>
+      <figcaption><b>Quantization is not systematically destructive.</b> 6,720 W8A8 quantized evaluation runs with a significant change, each relative to its FP32 baseline (log scales). Nearly 40% improve calibration, and 7.8% improve zero-shot accuracy and calibration at the same time.</figcaption>
     </figure>
+
+    <div class="overview-row">
+      <div class="tldr">
+        <span class="label">TL;DR</span>
+        <p>Quantized models are judged almost only on top-1 accuracy. Across more than 700k evaluation runs on CLIP-family VLMs, quantization changes their reliability in both directions: it can improve accuracy, calibration, OOD detection and robustness to noise at once, while it slightly weakens robustness to covariate shift and can amplify spurious correlations. One mechanism explains both sides: quantization acts as a low-pass spectral filter on the features.</p>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-value">700k+</div>
+          <div class="stat-label">Evaluation runs</div>
+          <div class="stat-note">8k+ quantized models: 10 VLMs, 16 quantization methods</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">+8.9%</div>
+          <div class="stat-label">Robustness to synthetic noise</div>
+          <div class="stat-note">Mean relative gap change under W8A8, across architectures</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">1.1%</div>
+          <div class="stat-label">ECE of fully quantized LAION models</div>
+          <div class="stat-note">After logit tuning, against 6.9% for their FP32 baselines</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">7.72×</div>
+          <div class="stat-label">Faster TensorRT INT8 engine</div>
+          <div class="stat-note">CLIP ViT-B/32, and +1.83 pp above FP32 on CIFAR-100</div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <section id="abstract" class="prose abstract">
@@ -461,14 +498,210 @@
     <p>Vision-Language Models (VLMs) such as CLIP have revolutionized zero-shot classification and safety-critical tasks, including Out-of-Distribution (OOD) detection. However, their high computational cost hinders efficient real-world deployment. While quantization is a standard solution for efficiency, its broader impact on reliability metrics beyond simple Top-1 accuracy remains critically under-explored. In this study, we conduct a large-scale evaluation of VLM quantization across a comprehensive experimental suite of over 700k evaluation runs with varying configurations. We find that, contrary to the assumption that quantization's noise degrades performance, it can simultaneously improve accuracy, calibration, OOD detection, and robustness to noise, though not to covariate shift or spurious correlations. We leverage these counterintuitive findings to characterize the mechanics of quantization beyond simple regularization: we show that quantization dampens high-rank spectral components, compelling the model to rely more heavily on robust, low-rank features. Ultimately, this spectral filtering effect drives the observed improvements in generalization and noise tolerance, establishing a pathway to deploy faster, more reliable VLMs by utilizing quantization beyond its conventional role.</p>
   </section>
 
-  <section id="findings" class="prose">
-    <div class="sec-head"><span class="label">Findings</span><h2>What quantization does to a VLM's reliability</h2></div>
-    <ul>
-      <li><b>Over 700k evaluation runs</b> across CLIP-family models, quantization methods and bit-widths, scored on accuracy, calibration, OOD detection and robustness.</li>
-      <li><b>Quantization can help reliability.</b> In specific regimes it improves accuracy, calibration, OOD detection and robustness to noise at the same time.</li>
-      <li><b>But not everything.</b> It does not improve robustness to covariate shift or reliance on spurious correlations.</li>
-      <li><b>Why: spectral filtering.</b> Quantization dampens the high-rank spectral components of the features, so the model leans on robust low-rank directions.</li>
-    </ul>
+  <!-- ===================== BENCHMARK ===================== -->
+  <section id="benchmark">
+    <div class="prose sec-head">
+      <span class="label">The benchmark</span>
+      <h2>Five reliability dimensions, sixteen quantizers, ten VLMs</h2>
+    </div>
+    <div class="prose">
+      <p class="lead">Quantized models are almost always judged on top-1 accuracy. This benchmark asks what else changes: it applies 16 quantization methods to 10 pre-trained, non-generative VLMs and scores every quantized model against its own FP32 baseline on five reliability dimensions.</p>
+    </div>
+    <div class="cards">
+      <div class="card"><span class="k">Models</span><p>10 VLMs: CLIP (ViT and ConvNeXt), SigLIP, ALIGN, CoCa, EVA-02 and DFN, pre-trained on curated (WIT, DFN) or web-scale (LAION) data.</p></div>
+      <div class="card"><span class="k">Quantizers</span><p>8 PTQ methods (MinMax, SmoothQuant, QuaRot, Q-VLM and others) and 8 QAT variants (LSQ, STE, QAT-LoRA, Q-ViT), calibrated on 1,000 image-caption pairs.</p></div>
+      <div class="card"><span class="k">Scopes</span><p>Vision-only, with text embeddings cached for fixed vocabularies, and joint vision-text, for prompts generated at run time.</p></div>
+      <div class="card"><span class="k">Reliability</span><p>Accuracy, calibration (ECE), OOD detection with six scorers, robustness to natural and synthetic shift, and reliance on spurious correlations.</p></div>
+    </div>
+  </section>
+
+  <!-- ===================== ACCURACY ===================== -->
+  <section id="accuracy">
+    <div class="prose sec-head">
+      <span class="label">Accuracy</span>
+      <h2>Less precise can be more accurate</h2>
+    </div>
+    <div class="prose">
+      <p>Quantization-aware training can move a model to flatter minima, and in specific regimes the quantized model beats its FP32 baseline. Whether a model survives quantization depends less on its size than on the redundancy its pre-training data leaves in its parameters: the filtered DFN ViT-B/32 sits in the high-redundancy zone, ahead of larger models trained on uncurated web data, while SigLIP and the LAION ViT-B/32 have no margin left.</p>
+    </div>
+    <div class="two-col">
+      <figure>
+      <a class="plate" href="assets/fig_redundancy.png" target="_blank" rel="noopener noreferrer">
+        <img src="assets/fig_redundancy.png" width="1372" height="583" loading="lazy" decoding="async" alt="Relative degradation per model under PTQ and under weight dropout, from a low-redundancy zone on the left to a high-redundancy zone on the right; the two curves track each other with correlation 0.91.">
+      </a>
+      <figcaption><b>Redundancy predicts PTQ quantizability.</b> Degradation under PTQ (blue) tracks degradation under weight dropout (orange), r&nbsp;=&nbsp;0.91. Models on the right absorb quantization noise; models on the left lose information.</figcaption>
+    </figure>
+      <figure>
+      <a class="plate" href="assets/fig_embedding.png" target="_blank" rel="noopener noreferrer">
+        <img src="assets/fig_embedding.png" width="1361" height="656" loading="lazy" decoding="async" alt="Relative accuracy change against relative vision-embedding change for PTQ runs, QAT runs, and the QAT runs that improve on the baseline, with a regression line for each group.">
+      </a>
+      <figcaption><b>Fidelity helps PTQ, not QAT.</b> For PTQ, accuracy rises with similarity to the baseline embedding (r&nbsp;=&nbsp;0.32). QAT decouples the two (r&nbsp;=&nbsp;−0.03), and the runs that beat the baseline diverge most from it (r&nbsp;=&nbsp;−0.32).</figcaption>
+    </figure>
+    </div>
+  </section>
+
+  <!-- ===================== CALIBRATION ===================== -->
+  <section id="calibration">
+    <div class="prose sec-head">
+      <span class="label">Calibration</span>
+      <h2>The pre-training data decides whether calibration improves</h2>
+    </div>
+    <div class="prose">
+      <p>Quantization does not systematically degrade confidence estimates. Models pre-trained on curated data (WIT, DFN) often become better calibrated, while models trained on noisy web data (LAION) lose calibration (+49% ECE). Quantizing the text encoder is the main point of failure (+98% ECE over all methods): zero-shot classification takes the dot product of two independently quantized embeddings, which makes the pre-trained logit scale obsolete. Quantization-aware training absorbs most of this distortion, and with rotation + LSQ the ECE ends 5% below the FP32 baseline overall.</p>
+    </div>
+    <figure class="fig-wide">
+      <a class="plate" href="assets/fig_calibration.png" target="_blank" rel="noopener noreferrer">
+        <img src="assets/fig_calibration.png" width="1726" height="608" loading="lazy" decoding="async" alt="Split violin plots of relative ECE change per model under W8A8 quantization, for vision-only and vision-plus-text quantization, grouped by pre-training source; panel A shows all methods, panel B rotation plus LSQ.">
+      </a>
+      <figcaption><b>Calibration change under successful W8A8 quantization</b>, per model, grouped by pre-training source; vision-only (blue) and vision + text (orange). (A) All methods. (B) Rotation + LSQ.</figcaption>
+    </figure>
+    <div class="two-col" style="align-items: center;">
+      <div class="prose">
+        <p>A logit-scale tuning step on the calibration data, with the backbone frozen, repairs the rest. Following each confidence bin from the FP32 model to the quantized and then the tuned model shows two opposite pathologies: curated WIT models start under-confident, noisy LAION models over-confident. Both move to the diagonal, and fully quantized LAION models reach an ECE of 1.1%, against 6.9% for their own FP32 baselines.</p>
+      </div>
+      <figure>
+      <a class="plate" href="assets/fig_trajectories.png" target="_blank" rel="noopener noreferrer">
+        <img src="assets/fig_trajectories.png" width="1361" height="678" loading="lazy" decoding="async" alt="Reliability diagrams with trajectories of confidence bins from FP32 to QAT to logit tuning, for WIT and LAION models, vision-only on the left and vision plus text on the right.">
+      </a>
+      <figcaption><b>Calibration trajectories.</b> Each confidence bin from FP32 (solid) to QAT (faded) to logit tuning (hollow); WIT in blue, LAION in red. Averaged over ImageNet, CIFAR-10/100 and SUN397.</figcaption>
+    </figure>
+    </div>
+  </section>
+
+  <!-- ===================== OOD ===================== -->
+  <section id="ood">
+    <div class="prose sec-head">
+      <span class="label">OOD detection</span>
+      <h2>OOD detection holds, and sometimes improves</h2>
+    </div>
+    <div class="prose">
+      <p>Across six scoring functions, the VLM-specific scorers that use text anchors (MCM, NegLabel) stay ahead of the unimodal ones. For SigLIP and the DFN ViT-B/32, some quantized configurations improve AUROC by small but significant margins, and ConvNeXt gains the most of all architectures: in a CNN, quantization dampens the high-frequency textural features behind OOD overconfidence. OOD detection remains tied to accuracy (r&nbsp;=&nbsp;0.994 over 466k runs), so a quantizer that costs accuracy also costs OOD detection.</p>
+    </div>
+    <figure class="fig-wide">
+      <a class="plate" href="assets/fig_ood.png" target="_blank" rel="noopener noreferrer">
+        <img src="assets/fig_ood.png" width="1726" height="510" loading="lazy" decoding="async" alt="Average OOD AUROC per model for six scoring functions after W8A8 quantization, with the FP32 baseline, the spread across shifts, and significance stars.">
+      </a>
+      <figcaption><b>OOD detection (AUROC) after successful W8A8 quantization</b>, averaged across quantization methods, for six scoring functions per model. Vertical lines: the largest improvement and degradation relative to the FP32 baseline; stars: significance.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ===================== ROBUSTNESS ===================== -->
+  <section id="robustness">
+    <div class="prose sec-head">
+      <span class="label">Robustness</span>
+      <h2>More robust to noise, slightly less to covariate shift</h2>
+    </div>
+    <div class="prose">
+      <p>The same quantized models respond to the two kinds of shift in opposite ways. Against synthetic corruptions (CIFAR-10-C), robustness improves for almost every architecture, by +8.9% on average: a model that relies on coarse, low-frequency features ignores added noise and loses little when blur removes fine detail. Under natural covariate shift (ImageNet-A, -R, -V2 and -Sketch), robustness drops slightly, by 0.3% on average and 1.3% for EVA-02 B-16, because these hard examples need exactly the fine-grained features that quantization compresses.</p>
+    </div>
+    <figure class="fig-wide">
+      <a class="plate" href="assets/fig_robustness.png" target="_blank" rel="noopener noreferrer">
+        <img src="assets/fig_robustness.png" width="1726" height="382" loading="lazy" decoding="async" alt="Horizontal bar charts of relative robustness gap change per architecture under W8A8 quantization: small changes under covariate shift on the left, large gains against synthetic noise on the right.">
+      </a>
+      <figcaption><b>Robustness gap change under successful W8A8 quantization</b> (less than 2% degradation on the non-shifted data). Left: semantic robustness to covariate shift. Right: robustness to synthetic noise. Mean change, error bar and significance per architecture.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ===================== SPURIOUS ===================== -->
+  <section id="spurious">
+    <div class="prose sec-head">
+      <span class="label">Spurious correlations</span>
+      <h2>Quantization can amplify spurious correlations; rotation prevents it</h2>
+    </div>
+    <div class="prose">
+      <p>On the CounterAnimal benchmark, plain PTQ and contrastive QAT widen the gap between natural and counter-intuitive images, which means the quantized model leans more on background cues. The effect grows with compression, up to +12.5% at W4A8 for simple PTQ. Rotating the activation space before quantization (Rot+LSQ) removes it at 8 and 6 bits and reduces it at 4 bits.</p>
+    </div>
+    <div class="prose">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Method</th><th class="l">Metric</th><th>W8A8</th><th>W6A8</th><th>W4A8</th></tr></thead>
+          <tbody>
+            <tr><td>Simple PTQ</td><td class="l">ΔRSG</td><td>2.6 ± 0.2</td><td>2.8 ± 0.3</td><td>12.5 ± 0.6</td></tr>
+            <tr><td></td><td class="l">Vuln.</td><td>3.0 ± 0.3</td><td>3.2 ± 0.3</td><td>10.3 ± 0.4</td></tr>
+            <tr><td>QAT (contrastive)</td><td class="l">ΔRSG</td><td>1.6 ± 0.2</td><td>2.1 ± 0.3</td><td>9.1 ± 0.5</td></tr>
+            <tr><td></td><td class="l">Vuln.</td><td>1.9 ± 0.3</td><td>2.4 ± 0.3</td><td>9.1 ± 0.4</td></tr>
+            <tr><td>Rot+LSQ</td><td class="l">ΔRSG</td><td class="pos">−0.1 ± 0.1</td><td class="pos">0.2 ± 0.1</td><td>4.0 ± 0.3</td></tr>
+            <tr><td></td><td class="l">Vuln.</td><td class="pos">−0.2 ± 0.1</td><td class="pos">0.2 ± 0.1</td><td>4.4 ± 0.3</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">Impact of quantization on spurious correlations (%), CounterAnimal, mean over 10 independent runs. ΔRSG: increase in the relative spurious gap between natural and counter-intuitive images. Vuln.: added vulnerability, the extra relative degradation on counter-intuitive images. Positive values mean a stronger reliance on spurious features.</p>
+    </div>
+  </section>
+
+  <!-- ===================== MECHANISM ===================== -->
+  <section id="mechanism">
+    <div class="prose sec-head">
+      <span class="label">Mechanism</span>
+      <h2>Quantization is a low-pass spectral filter</h2>
+    </div>
+    <div class="prose">
+      <p>Quantization adds uniform noise to values, but its effect on the features is far from uniform. An SVD of the penultimate visual features shows why: the rounding step is fixed, so the low-variance, high-rank components, whose magnitude is close to the step, are dominated by rounding error. The signal-to-quantization-noise ratio falls steadily with rank; the high-rank tail is filtered out while the dominant semantic structure survives. This is what makes the quantized model insensitive to synthetic noise.</p>
+    </div>
+    <figure class="fig-wide">
+      <a class="plate" href="assets/fig_spectrum.png" target="_blank" rel="noopener noreferrer">
+        <img src="assets/fig_spectrum.png" width="1726" height="833" loading="lazy" decoding="async" alt="Five panels on the FP32 feature basis: energy spectrum, spectral distortion and signal-to-quantization-noise ratio against SVD rank, then per-rank embedding similarity and relative impact against cumulative rank, for PTQ, QAT and rotation-based methods.">
+      </a>
+      <figcaption><b>Quantization and the FP32 feature space</b>, aggregated over all models by method family. (a–c) Energy spectrum, spectral distortion and SQNR: standard quantization degrades the low-energy components, and its SQNR collapses at high ranks. (d–e) Per-rank similarity to the FP32 embedding. Rotation-based methods (ROT) keep a higher SQNR and stay aligned with the baseline.</figcaption>
+    </figure>
+    <div class="prose">
+      <p>Recomputing the SVD on the quantized features shows how the model compensates. In the leading components (ranks 0–8), quantized models are more accurate than their FP32 baselines: discriminative information concentrates in the high-variance directions that rounding spares. Beyond rank 64, accuracy drops, and these are the directions that carry the fine detail needed under covariate shift and against spurious cues. Rotation keeps the intermediate ranks (8–64) intact, which is why it retains semantic detail.</p>
+    </div>
+    <figure class="fig-wide">
+      <a class="plate" href="assets/fig_subspace.png" target="_blank" rel="noopener noreferrer">
+        <img src="assets/fig_subspace.png" width="1726" height="486" loading="lazy" decoding="async" alt="Three panels for CLIP ViT-B/32: relative accuracy change per SVD rank interval, low-rank versus high-rank accuracy change, and cumulative spectral energy change against singular value rank, for PTQ, LSQ and rotation plus LSQ.">
+      </a>
+      <figcaption><b>Subspace accuracy and spectral energy</b> (CLIP ViT-B/32 WIT, ImageNet-1k, 10 runs). (A) Relative accuracy change per rank interval. (B) Low-rank (0–64) against high-rank (64–768) regimes. (C) Cumulative spectral energy change: energy moves from high to low ranks.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ===================== DEPLOYMENT ===================== -->
+  <section id="deployment">
+    <div class="prose sec-head">
+      <span class="label">Deployment</span>
+      <h2>The gains hold on a real INT8 engine</h2>
+    </div>
+    <div class="prose">
+      <p>Simulated quantization could hide what a deployed engine does. On an RTX 4070, a TensorRT INT8 engine of CLIP ViT-B/32 (WIT, LSQ) exceeds FP32 zero-shot accuracy on CIFAR-100 by 1.83 pp while running 7.72× faster with a 118.4 MB visual backbone instead of 302.1 MB. It also degrades less than the FP16 engine under Gaussian blur, and its advantage grows with the blur.</p>
+    </div>
+    <div class="two-col">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Precision</th><th>Acc. (%)</th><th>Latency (ms)</th><th>Speed-up</th><th>Size (MB)</th></tr></thead>
+          <tbody>
+            <tr><td>FP32 (PyTorch)</td><td>64.47</td><td>120.89</td><td>1.00×</td><td>302.1</td></tr>
+            <tr><td>TensorRT FP16</td><td>64.43 ± 0.05</td><td>22.70</td><td>5.33×</td><td>178.7</td></tr>
+            <tr><td>TensorRT INT8 (LSQ)</td><td class="pos">66.30 ± 0.39</td><td class="best">15.66</td><td class="best">7.72×</td><td class="best">118.4</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Blur</th><th>FP16 drop (pp)</th><th>INT8 drop (pp)</th><th>Added robustness (pp)</th></tr></thead>
+          <tbody>
+            <tr><td>Mild</td><td>3.92 ± 0.11</td><td>1.71 ± 0.36</td><td class="pos">+2.21 ± 0.33</td></tr>
+            <tr><td>Moderate</td><td>12.28 ± 0.08</td><td>7.99 ± 0.41</td><td class="pos">+4.29 ± 0.36</td></tr>
+            <tr><td>Severe</td><td>35.64 ± 0.07</td><td>30.72 ± 0.64</td><td class="pos">+4.92 ± 0.60</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="prose">
+      <p class="table-note">CLIP ViT-B/32 (WIT) on CIFAR-100, RTX 4070, n&nbsp;=&nbsp;10 seeds, batch size 64. Size: visual backbone only (text embeddings are pre-computed). Blur: Gaussian kernels 11/23/51 at σ&nbsp;=&nbsp;2/3.8/8; added robustness is the INT8 − FP16 gap in accuracy drop (positive: INT8 degrades less); all paired t-tests p&nbsp;&lt;&nbsp;10<sup>−8</sup>.</p>
+    </div>
+  </section>
+
+  <!-- ===================== TAKEAWAYS ===================== -->
+  <section id="takeaways">
+    <div class="prose sec-head">
+      <span class="label">Takeaways</span>
+      <h2>When less precision is more reliable</h2>
+    </div>
+    <div class="cards" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+      <div class="card"><span class="k">Data sets the margin</span><p>Curated, redundant checkpoints (WIT, DFN) evaluated on coarse-grained tasks gain the most; noisy web-scale checkpoints (LAION) on fine-grained data degrade.</p></div>
+      <div class="card"><span class="k">Train, don't just round</span><p>PTQ breaks the logit scale and with it calibration and OOD detection; QAT and a logit-tuning step recover them, often beyond the FP32 baseline.</p></div>
+      <div class="card"><span class="k">Rotate before quantizing</span><p>Rot+LSQ keeps the deployment gains without amplifying spurious correlations at 8 and 6 bits.</p></div>
+    </div>
   </section>
 
   <section id="citation" class="prose">
@@ -533,7 +766,7 @@
 
 <footer>
   <div class="wrap">
-    <p>The abstract and figure on this page are taken from the paper.</p>
+    <p>The abstract, figures and tables on this page are taken from the paper.</p>
     <p>Université Paris-Saclay, CEA-List, F-91120 Palaiseau, France · Computer Vision Center, Spain · Universitat Autònoma de Barcelona.</p>
     <p>More projects: <a href="https://aymenbouguerra.github.io/">aymenbouguerra.github.io</a></p>
   </div>
